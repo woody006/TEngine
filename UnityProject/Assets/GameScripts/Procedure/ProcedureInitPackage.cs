@@ -34,7 +34,7 @@ namespace Procedure
             {
                 var initializationOperation = await _resourceModule.InitPackage(_resourceModule.DefaultPackageName);
 
-                if (initializationOperation.Status == EOperationStatus.Succeed)
+                if (initializationOperation.Status == EOperationStatus.Succeeded)
                 {
                     //热更新阶段文本初始化
                     LoadText.Instance.InitConfigData(null);

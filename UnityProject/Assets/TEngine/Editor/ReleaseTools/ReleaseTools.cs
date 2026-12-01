@@ -169,12 +169,14 @@ namespace TEngine
             IBuildPipeline pipeline;
             BuildParameters buildParameters;
 
-            if (config.BuildPipeline == EBuildPipeline.BuiltinBuildPipeline)
+            if (config.BuildPipeline == EBuildPipeline.LegacyBuildPipeline)
             {
-                var builtinBuildParameters = new BuiltinBuildParameters();
-                pipeline = new BuiltinBuildPipeline();
-                buildParameters = builtinBuildParameters;
-                builtinBuildParameters.CompressOption = config.CompressOption;
+                var legacyBuildParameters = new LegacyBuildParameters
+                {
+                    CompressOption = config.CompressOption,
+                };
+                pipeline = new LegacyBuildPipeline();
+                buildParameters = legacyBuildParameters;
             }
             else
             {
@@ -194,18 +196,18 @@ namespace TEngine
             }
 
             buildParameters.BuildOutputRoot = outputRoot;
-            buildParameters.BuildinFileRoot = AssetBundleBuilderHelper.GetStreamingAssetsRoot();
+            buildParameters.BundledFileRoot = BundleBuilderHelper.GetStreamingAssetsRoot();
             buildParameters.BuildPipeline = config.BuildPipeline.ToString();
             buildParameters.BuildTarget = config.BuildTarget;
-            buildParameters.BuildBundleType = (int)EBuildBundleType.AssetBundle;
+            buildParameters.BuildBundleType = (int)EBundleType.AssetBundle;
             buildParameters.PackageName = "DefaultPackage";
             buildParameters.PackageVersion = config.PackageVersion;
             buildParameters.VerifyBuildingResult = config.VerifyBuildingResult;
             buildParameters.EnableSharePackRule = config.EnableSharePackRule;
             buildParameters.FileNameStyle = config.FileNameStyle;
-            buildParameters.BuildinFileCopyOption = config.BuildinFileCopyOption;
-            buildParameters.BuildinFileCopyParams = string.Empty;
-            buildParameters.EncryptionServices = GetEncryptionFromType(config.EncryptionType);
+            buildParameters.BundledCopyOption = config.BuildinFileCopyOption;
+            buildParameters.BundledCopyParams = string.Empty;
+            buildParameters.BundleEncryptor = GetEncryptionFromType(config.EncryptionType);
             buildParameters.ClearBuildCacheFiles = config.ClearBuildCache;
             buildParameters.UseAssetDependencyDB = config.UseAssetDependencyDB;
 
@@ -224,12 +226,12 @@ namespace TEngine
             IBuildPipeline pipeline = null;
             BuildParameters buildParameters = null;
 
-            if (buildPipeline == EBuildPipeline.BuiltinBuildPipeline)
+            if (buildPipeline == EBuildPipeline.LegacyBuildPipeline)
             {
-                BuiltinBuildParameters builtinBuildParameters = new BuiltinBuildParameters();
-                pipeline = new BuiltinBuildPipeline();
-                buildParameters = builtinBuildParameters;
-                builtinBuildParameters.CompressOption = ECompressOption.LZ4;
+                LegacyBuildParameters legacyBuildParameters = new LegacyBuildParameters();
+                pipeline = new LegacyBuildPipeline();
+                buildParameters = legacyBuildParameters;
+                legacyBuildParameters.CompressOption = ECompressOption.LZ4;
             }
             else
             {
@@ -242,18 +244,18 @@ namespace TEngine
             }
 
             buildParameters.BuildOutputRoot = outputRoot;
-            buildParameters.BuildinFileRoot = AssetBundleBuilderHelper.GetStreamingAssetsRoot();
+            buildParameters.BundledFileRoot = BundleBuilderHelper.GetStreamingAssetsRoot();
             buildParameters.BuildPipeline = buildPipeline.ToString();
             buildParameters.BuildTarget = buildTarget;
-            buildParameters.BuildBundleType = (int)EBuildBundleType.AssetBundle;
+            buildParameters.BuildBundleType = (int)EBundleType.AssetBundle;
             buildParameters.PackageName = "DefaultPackage";
             buildParameters.PackageVersion = packageVersion;
             buildParameters.VerifyBuildingResult = true;
             buildParameters.EnableSharePackRule = true;
             buildParameters.FileNameStyle = EFileNameStyle.BundleName_HashName;
-            buildParameters.BuildinFileCopyOption = EBuildinFileCopyOption.ClearAndCopyAll;
-            buildParameters.BuildinFileCopyParams = string.Empty;
-            buildParameters.EncryptionServices = GetEncryptionFromResourceModuleDriver();
+            buildParameters.BundledCopyOption = EBundledCopyOption.ClearAndCopyAll;
+            buildParameters.BundledCopyParams = string.Empty;
+            buildParameters.BundleEncryptor = GetEncryptionFromResourceModuleDriver();
             buildParameters.ClearBuildCacheFiles = false;
             buildParameters.UseAssetDependencyDB = true;
 
@@ -289,11 +291,11 @@ namespace TEngine
         /// </summary>
         public static void ProcessMinimalPackage(string packageVersion, string retainTags, string outputPackageDirectory)
         {
-            string streamingRoot = AssetBundleBuilderHelper.GetStreamingAssetsRoot();
+            string streamingRoot = BundleBuilderHelper.GetStreamingAssetsRoot();
             string packageName = "DefaultPackage";
 
             // 定位构建报告文件
-            string reportFileName = YooAssetSettingsData.GetBuildReportFileName(packageName, packageVersion);
+            string reportFileName = YooAssetConfiguration.GetBuildReportFileName(packageName, packageVersion);
             string reportPath = $"{outputPackageDirectory}/{reportFileName}";
 
             if (!File.Exists(reportPath))
@@ -473,15 +475,15 @@ namespace TEngine
 
         private static string GetBuiltinShaderBundleName(string packageName)
         {
-            var uniqueBundleName = AssetBundleCollectorSettingData.Setting.UniqueBundleName;
-            var packRuleResult = DefaultPackRule.CreateShadersPackRuleResult();
+            var uniqueBundleName = BundleCollectorSettingData.Setting.UniqueBundleName;
+            var packRuleResult = DefaultBundlePackRule.CreateShadersPackRuleResult();
             return packRuleResult.GetBundleName(packageName, uniqueBundleName);
         }
 
         /// <summary>
         /// 根据 EncryptionType 枚举获取加密服务
         /// </summary>
-        private static IEncryptionServices GetEncryptionFromType(EncryptionType encryptionType)
+        private static IBundleEncryptor GetEncryptionFromType(EncryptionType encryptionType)
         {
             return encryptionType switch
             {
@@ -494,7 +496,7 @@ namespace TEngine
         /// <summary>
         /// 根据 ResourceModuleDriver 的 encryptionType 获取对应的加密服务（旧版兼容）
         /// </summary>
-        private static IEncryptionServices GetEncryptionFromResourceModuleDriver()
+        private static IBundleEncryptor GetEncryptionFromResourceModuleDriver()
         {
             var guids = AssetDatabase.FindAssets("t:Prefab GameEntry");
             if (guids.Length == 0)

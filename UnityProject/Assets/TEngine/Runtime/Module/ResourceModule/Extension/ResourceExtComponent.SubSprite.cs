@@ -40,8 +40,8 @@ namespace TEngine
             try
             {
                 linkedTokenSource.Token.ThrowIfCancellationRequested();
-                var assetInfo = YooAssets.GetAssetInfo(location);
-                if (assetInfo.IsInvalid)
+                var assetInfo = ResourceModule.GetAssetInfo(location);
+                if (!assetInfo.IsValid)
                 {
                     throw new GameFrameworkException($"Invalid location: {location}");
                 }
@@ -53,8 +53,8 @@ namespace TEngine
                     asset = new SubSpriteAsset
                     {
                         Handle = isAtlas
-                            ? (HandleBase)YooAssets.LoadAssetAsync<SpriteAtlas>(location)
-                            : YooAssets.LoadSubAssetsAsync<Sprite>(location)
+                            ? (HandleBase)ResourceModule.LoadAssetAsyncHandle<SpriteAtlas>(location)
+                            : ResourceModule.LoadSubAssetsAsyncHandle<Sprite>(location)
                     };
                     // 在等待前缓存，列表并发加载共享同一个句柄。
                     _subSpriteAssets.Add(location, asset);
@@ -67,9 +67,9 @@ namespace TEngine
                 {
                     return;
                 }
-                if (asset.Handle.Status != EOperationStatus.Succeed)
+                if (asset.Handle.Status != EOperationStatus.Succeeded)
                 {
-                    throw new GameFrameworkException($"Failed to load sprites: {location} ({assetInfo.AssetPath}), {asset.Handle.LastError}");
+                    throw new GameFrameworkException($"Failed to load sprites: {location} ({assetInfo.AssetPath}), {asset.Handle.Error}");
                 }
                 Sprite subSprite;
                 if (asset.Handle is AssetHandle atlasHandle)

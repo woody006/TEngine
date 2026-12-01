@@ -1,9 +1,9 @@
 fileFormatVersion: 2
-guid: e6770285dceffae48b253f30f09cd3bc
+guid: WnwYsiqvW36Y79jRbcwEkGsUruVecATybohipw2IPrPbHGSIJByxfaE=
 SpriteAtlasImporter:
   externalObjects: {}
   textureSettings:
-    serializedVersion: 2
+    serializedVersion: 3
     anisoLevel: 1
     compressionQuality: 50
     maxTextureSize: 2048
@@ -12,11 +12,13 @@ SpriteAtlasImporter:
     generateMipMaps: 0
     readable: 0
     crunchedCompression: 0
+    webStreaming: 0
     sRGB: 1
   platformSettings:
   - serializedVersion: 3
     buildTarget: Android
     maxTextureSize: 2048
+    maxPlaceholderSize: 32
     resizeAlgorithm: 0
     textureFormat: 50
     textureCompression: 1
@@ -30,6 +32,7 @@ SpriteAtlasImporter:
   - serializedVersion: 3
     buildTarget: iPhone
     maxTextureSize: 2048
+    maxPlaceholderSize: 32
     resizeAlgorithm: 0
     textureFormat: 49
     textureCompression: 1
@@ -43,6 +46,63 @@ SpriteAtlasImporter:
   - serializedVersion: 3
     buildTarget: WebGL
     maxTextureSize: 2048
+    maxPlaceholderSize: 32
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: HMIAndroid
+    maxTextureSize: 2048
+    maxPlaceholderSize: 32
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: OpenHarmony
+    maxTextureSize: 2048
+    maxPlaceholderSize: 32
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WeixinMiniGame
+    maxTextureSize: 2048
+    maxPlaceholderSize: 32
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: PlayableAds
+    maxTextureSize: 2048
+    maxPlaceholderSize: 32
     resizeAlgorithm: 0
     textureFormat: 50
     textureCompression: 1
@@ -54,13 +114,15 @@ SpriteAtlasImporter:
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   packingSettings:
-    serializedVersion: 2
+    serializedVersion: 3
     padding: 4
     blockOffset: 1
     allowAlphaSplitting: 0
     enableRotation: 1
     enableTightPacking: 1
     enableAlphaDilation: 1
+    powerOfTwo: 1
+    atlasScale: 1
   secondaryTextureSettings: {}
   variantMultiplier: 1
   bindAsDefault: 1

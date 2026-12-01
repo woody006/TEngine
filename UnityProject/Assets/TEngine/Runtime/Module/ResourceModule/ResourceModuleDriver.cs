@@ -72,7 +72,7 @@ namespace TEngine
             {
 #if UNITY_EDITOR
                 //编辑器模式使用。
-                return (EPlayMode)UnityEditor.EditorPrefs.GetInt("EditorPlayMode");
+                return (EPlayMode)(UnityEditor.EditorPrefs.GetInt("EditorPlayMode") + 1);
 #else
                 if (playMode == EPlayMode.EditorSimulateMode)
                 {

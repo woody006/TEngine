@@ -592,7 +592,7 @@ namespace TEngine.Editor.Inspector
         {
             List<string> packageNames = new List<string>();
 
-            foreach (var package in AssetBundleCollectorSettingData.Setting.Packages)
+            foreach (var package in BundleCollectorSettingData.Setting.Packages)
             {
                 packageNames.Add(package.PackageName);
             }

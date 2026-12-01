@@ -271,7 +271,7 @@ public sealed class SpriteResourceLifecycleTests
             _package = (ResourcePackage)New("ResourcePackage", "SpriteResourceTests");
             _manager = New("ResourceManager", _package.PackageName);
             Set(_package, "_resourceManager", _manager);
-            Set(_package, "_initializeStatus", EOperationStatus.Succeed);
+            Set(_package, "_initializeStatus", EOperationStatus.Succeeded);
             var manifest = New("PackageManifest");
             Set(manifest, "PackageName", _package.PackageName);
             _assetPaths = (IDictionary)
@@ -287,7 +287,7 @@ public sealed class SpriteResourceLifecycleTests
             var playMode = New("PlayModeImpl", _package.PackageName, EPlayMode.EditorSimulateMode);
             Set(playMode, "ActiveManifest", manifest);
             Set(_package, "_playModeImpl", playMode);
-            YooAssets.SetDefaultPackage(_package);
+            //YooAssets.SetDefaultPackage(_package);
 
             _component = (MonoBehaviour)
                 Track(new GameObject("ResourceExt test")).AddComponent(_componentType);
@@ -370,7 +370,7 @@ public sealed class SpriteResourceLifecycleTests
             provider
                 .GetType()
                 .GetMethod("InvokeCompletion", Flags)
-                .Invoke(provider, new object[] { string.Empty, EOperationStatus.Succeed });
+                .Invoke(provider, new object[] { string.Empty, EOperationStatus.Succeeded });
 
         public void Fail(object provider) =>
             provider
@@ -427,7 +427,7 @@ public sealed class SpriteResourceLifecycleTests
             if (_component != null)
                 Object.DestroyImmediate(_component.gameObject);
             ModuleSystem.GetModule<IObjectPoolModule>().DestroyObjectPool(_pool);
-            YooAssets.SetDefaultPackage(_previousPackage);
+            //YooAssets.SetDefaultPackage(_previousPackage);
             for (var i = _objects.Count - 1; i >= 0; i--)
                 if (_objects[i] != null)
                     Object.DestroyImmediate(_objects[i]);

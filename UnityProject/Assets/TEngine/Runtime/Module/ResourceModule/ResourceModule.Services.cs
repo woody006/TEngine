@@ -9,7 +9,7 @@ namespace TEngine
     /// <summary>
     /// 远端资源地址查询服务类
     /// </summary>
-    internal class RemoteServices : IRemoteServices
+    internal class RemoteServices : IRemoteService
     {
         private readonly string _defaultHostServer;
         private readonly string _fallbackHostServer;
@@ -20,97 +20,44 @@ namespace TEngine
             _fallbackHostServer = fallbackHostServer;
         }
 
-        string IRemoteServices.GetRemoteMainURL(string fileName)
+        public IReadOnlyList<string> GetRemoteUrls(string fileName)
         {
-            return $"{_defaultHostServer}/{fileName}";
-        }
-
-        string IRemoteServices.GetRemoteFallbackURL(string fileName)
-        {
-            return $"{_fallbackHostServer}/{fileName}";
+            return new[]
+            {
+                $"{_defaultHostServer}/{fileName}",
+                $"{_fallbackHostServer}/{fileName}"
+            };
         }
     }
     
     /// <summary>
     /// 文件流加密方式
     /// </summary>
-    public class FileStreamEncryption : IEncryptionServices
+    public class FileStreamEncryption : IBundleEncryptor
     {
-        public EncryptResult Encrypt(EncryptFileInfo fileInfo)
+        public BundleEncryptResult Encrypt(BundleEncryptArgs args)
         {
-            var fileData = File.ReadAllBytes(fileInfo.FileLoadPath);
+            var fileData = File.ReadAllBytes(args.FilePath);
             for (int i = 0; i < fileData.Length; i++)
             {
                 fileData[i] ^= BundleStream.KEY;
             }
 
-            EncryptResult result = new EncryptResult();
-            result.Encrypted = true;
-            result.EncryptedData = fileData;
-            return result;
+            return new BundleEncryptResult(true, fileData);
         }
     }
 
     /// <summary>
     /// 资源文件流加载解密类
     /// </summary>
-    public class FileStreamDecryption : IDecryptionServices
+    public class FileStreamDecryption : IBundleStreamDecryptor
     {
-        /// <summary>
-        /// 同步方式获取解密的资源包对象
-        /// 注意：加载流对象在资源包对象释放的时候会自动释放
-        /// </summary>
-        DecryptResult IDecryptionServices.LoadAssetBundle(DecryptFileInfo fileInfo)
+        public Stream CreateDecryptionStream(BundleDecryptArgs args)
         {
-            BundleStream bundleStream =
-                new BundleStream(fileInfo.FileLoadPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            DecryptResult decryptResult = new DecryptResult();
-            decryptResult.ManagedStream = bundleStream;
-            decryptResult.Result =
-                AssetBundle.LoadFromStream(bundleStream, 0, GetManagedReadBufferSize());
-            return decryptResult;
+            return new BundleStream(args.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
         }
 
-        /// <summary>
-        /// 异步方式获取解密的资源包对象
-        /// 注意：加载流对象在资源包对象释放的时候会自动释放
-        /// </summary>
-        DecryptResult IDecryptionServices.LoadAssetBundleAsync(DecryptFileInfo fileInfo)
-        {
-            BundleStream bundleStream =
-                new BundleStream(fileInfo.FileLoadPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            DecryptResult decryptResult = new DecryptResult();
-            decryptResult.ManagedStream = bundleStream;
-            decryptResult.CreateRequest =
-                AssetBundle.LoadFromStreamAsync(bundleStream, 0, GetManagedReadBufferSize());
-            return decryptResult;
-        }
-
-        /// <summary>
-        /// 后备方式获取解密的资源包对象
-        /// </summary>
-        DecryptResult IDecryptionServices.LoadAssetBundleFallback(DecryptFileInfo fileInfo)
-        {
-            return new DecryptResult();
-        }
-        
-        /// <summary>
-        /// 获取解密的字节数据
-        /// </summary>
-        byte[] IDecryptionServices.ReadFileData(DecryptFileInfo fileInfo)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        /// <summary>
-        /// 获取解密的文本数据
-        /// </summary>
-        string IDecryptionServices.ReadFileText(DecryptFileInfo fileInfo)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        private static uint GetManagedReadBufferSize()
+        public int GetBufferSize(BundleDecryptArgs args)
         {
             return 1024;
         }
@@ -119,78 +66,25 @@ namespace TEngine
     /// <summary>
     /// 文件偏移加密方式
     /// </summary>
-    public class FileOffsetEncryption : IEncryptionServices
+    public class FileOffsetEncryption : IBundleEncryptor
     {
-        public EncryptResult Encrypt(EncryptFileInfo fileInfo)
+        public BundleEncryptResult Encrypt(BundleEncryptArgs args)
         {
             int offset = 32;
-            byte[] fileData = File.ReadAllBytes(fileInfo.FileLoadPath);
-            var encryptedData = new byte[fileData.Length + offset];
-            Buffer.BlockCopy(fileData, 0, encryptedData, offset, fileData.Length);
+            byte[] fileData = File.ReadAllBytes(args.FilePath);
+            var encryptData = new byte[fileData.Length + offset];
+            Buffer.BlockCopy(fileData, 0, encryptData, offset, fileData.Length);
 
-            EncryptResult result = new EncryptResult();
-            result.Encrypted = true;
-            result.EncryptedData = encryptedData;
-            return result;
+            return new BundleEncryptResult(true, encryptData);
         }
     }
 
     /// <summary>
     /// 资源文件偏移加载解密类
     /// </summary>
-    public class FileOffsetDecryption : IDecryptionServices
+    public class FileOffsetDecryption : IBundleOffsetDecryptor
     {
-        /// <summary>
-        /// 同步方式获取解密的资源包对象
-        /// 注意：加载流对象在资源包对象释放的时候会自动释放
-        /// </summary>
-        DecryptResult IDecryptionServices.LoadAssetBundle(DecryptFileInfo fileInfo)
-        {
-            DecryptResult decryptResult = new DecryptResult();
-            decryptResult.ManagedStream = null;
-            decryptResult.Result =
-                AssetBundle.LoadFromFile(fileInfo.FileLoadPath, 0, GetFileOffset());
-            return decryptResult;
-        }
-
-        /// <summary>
-        /// 异步方式获取解密的资源包对象
-        /// 注意：加载流对象在资源包对象释放的时候会自动释放
-        /// </summary>
-        DecryptResult IDecryptionServices.LoadAssetBundleAsync(DecryptFileInfo fileInfo)
-        {
-            DecryptResult decryptResult = new DecryptResult();
-            decryptResult.ManagedStream = null;
-            decryptResult.CreateRequest =
-                AssetBundle.LoadFromFileAsync(fileInfo.FileLoadPath, 0, GetFileOffset());
-            return decryptResult;
-        }
-        
-        /// <summary>
-        /// 后备方式获取解密的资源包对象
-        /// </summary>
-        DecryptResult IDecryptionServices.LoadAssetBundleFallback(DecryptFileInfo fileInfo)
-        {
-            return new DecryptResult();
-        }
-
-        /// <summary>
-        /// 获取解密的字节数据
-        /// </summary>
-        byte[] IDecryptionServices.ReadFileData(DecryptFileInfo fileInfo)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        /// <summary>
-        /// 获取解密的文本数据
-        /// </summary>
-        string IDecryptionServices.ReadFileText(DecryptFileInfo fileInfo)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        private static ulong GetFileOffset()
+        public long GetFileOffset(BundleDecryptArgs args)
         {
             return 32;
         }
@@ -198,44 +92,34 @@ namespace TEngine
     
     
     #region WebDecryptionServices
+
     /// <summary>
     /// 资源文件偏移加载解密类
     /// </summary>
-    public class FileOffsetWebDecryption : IWebDecryptionServices
+    public class FileOffsetWebDecryption : IBundleMemoryDecryptor
     {
-        public WebDecryptResult LoadAssetBundle(WebDecryptFileInfo fileInfo)
-        {
-            int offset = GetFileOffset();
-            byte[] decryptedData = new byte[fileInfo.FileData.Length - offset];
-            Buffer.BlockCopy(fileInfo.FileData, offset, decryptedData, 0, decryptedData.Length);
-            // 从内存中加载AssetBundle
-            WebDecryptResult decryptResult = new WebDecryptResult();
-            decryptResult.Result = AssetBundle.LoadFromMemory(decryptedData);
-            return decryptResult;
-        }
+        private const int Offset = 32;
 
-        private static int GetFileOffset()
+        public byte[] GetDecryptedData(BundleDecryptArgs args)
         {
-            return 32;
+            byte[] fileData = args.FileData ?? File.ReadAllBytes(args.FilePath);
+            var decryptedData = new byte[fileData.Length - Offset];
+            Buffer.BlockCopy(fileData, Offset, decryptedData, 0, decryptedData.Length);
+            return decryptedData;
         }
     }
     
-    public class FileStreamWebDecryption : IWebDecryptionServices
+    public class FileStreamWebDecryption : IBundleMemoryDecryptor
     {
-        public WebDecryptResult LoadAssetBundle(WebDecryptFileInfo fileInfo)
+        public byte[] GetDecryptedData(BundleDecryptArgs args)
         {
-            // 优化：使用Buffer批量操作替代逐字节异或
-            byte[] decryptedData = new byte[fileInfo.FileData.Length];
-            Buffer.BlockCopy(fileInfo.FileData, 0, decryptedData, 0, fileInfo.FileData.Length);
-            
-            for (int i = 0; i < decryptedData.Length; i++)
+            byte[] fileData = args.FileData ?? File.ReadAllBytes(args.FilePath);
+            for (int i = 0; i < fileData.Length; i++)
             {
-                decryptedData[i] ^= BundleStream.KEY;
+                fileData[i] ^= BundleStream.KEY;
             }
 
-            WebDecryptResult decryptResult = new WebDecryptResult();
-            decryptResult.Result = AssetBundle.LoadFromMemory(decryptedData);
-            return decryptResult;
+            return fileData;
         }
     }
     #endregion

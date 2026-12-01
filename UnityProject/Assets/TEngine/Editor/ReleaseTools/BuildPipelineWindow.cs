@@ -176,10 +176,10 @@ namespace TEngine
                     EditorGUILayout.Space(3);
 
                     // 构建管线
-                    int pipelineIndex = _config.BuildPipeline == EBuildPipeline.BuiltinBuildPipeline ? 1 : 0;
+                    int pipelineIndex = _config.BuildPipeline == EBuildPipeline.LegacyBuildPipeline ? 1 : 0;
                     pipelineIndex = EditorGUILayout.Popup("构建管线", pipelineIndex, PipelineNames);
                     _config.BuildPipeline = pipelineIndex == 1
-                        ? EBuildPipeline.BuiltinBuildPipeline
+                        ? EBuildPipeline.LegacyBuildPipeline
                         : EBuildPipeline.ScriptableBuildPipeline;
 
                     // 压缩方式
@@ -298,7 +298,7 @@ namespace TEngine
 
                     EditorGUILayout.Space(3);
 
-                    _config.BuildinFileCopyOption = (EBuildinFileCopyOption)EditorGUILayout.Popup(
+                    _config.BuildinFileCopyOption = (EBundledCopyOption)EditorGUILayout.Popup(
                         "内置文件拷贝", (int)_config.BuildinFileCopyOption, CopyOptionNames);
 
                     _config.FileNameStyle = (EFileNameStyle)EditorGUILayout.Popup(
@@ -580,7 +580,7 @@ namespace TEngine
             _config.BuildTarget = PlatformTargets[_platformIndex];
 
             int pipelineIndex = EditorPrefs.GetInt("TEngine_BP_BuildPipeline", 0);
-            _config.BuildPipeline = pipelineIndex == 1 ? EBuildPipeline.BuiltinBuildPipeline : EBuildPipeline.ScriptableBuildPipeline;
+            _config.BuildPipeline = pipelineIndex == 1 ? EBuildPipeline.LegacyBuildPipeline : EBuildPipeline.ScriptableBuildPipeline;
 
             _config.CompressOption = (ECompressOption)EditorPrefs.GetInt("TEngine_BP_CompressOption", 1);
             _config.EncryptionType = (EncryptionType)EditorPrefs.GetInt("TEngine_BP_EncryptionType", 0);
@@ -595,7 +595,7 @@ namespace TEngine
             _config.UseAssetDependencyDB = EditorPrefs.GetBool("TEngine_BP_UseDepDB", true);
             _config.ClearBuildCache = EditorPrefs.GetBool("TEngine_BP_ClearCache", false);
             _config.VerifyBuildingResult = EditorPrefs.GetBool("TEngine_BP_VerifyResult", true);
-            _config.BuildinFileCopyOption = (EBuildinFileCopyOption)EditorPrefs.GetInt("TEngine_BP_CopyOption", 0);
+            _config.BuildinFileCopyOption = (EBundledCopyOption)EditorPrefs.GetInt("TEngine_BP_CopyOption", 0);
             _config.FileNameStyle = (EFileNameStyle)EditorPrefs.GetInt("TEngine_BP_FileNameStyle", 1);
 
             _config.BuildHotFixDll = EditorPrefs.GetBool("TEngine_BP_BuildDll", true);
@@ -616,7 +616,7 @@ namespace TEngine
         private void SaveSettings()
         {
             EditorPrefs.SetInt("TEngine_BP_BuildTarget", _platformIndex);
-            EditorPrefs.SetInt("TEngine_BP_BuildPipeline", _config.BuildPipeline == EBuildPipeline.BuiltinBuildPipeline ? 1 : 0);
+            EditorPrefs.SetInt("TEngine_BP_BuildPipeline", _config.BuildPipeline == EBuildPipeline.LegacyBuildPipeline ? 1 : 0);
             EditorPrefs.SetInt("TEngine_BP_CompressOption", (int)_config.CompressOption);
             EditorPrefs.SetInt("TEngine_BP_EncryptionType", (int)_config.EncryptionType);
             EditorPrefs.SetString("TEngine_BP_PackageVersion", _config.PackageVersion);

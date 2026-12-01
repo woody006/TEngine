@@ -51,25 +51,25 @@ namespace Procedure
             var downloader = _resourceModule.Downloader;
 
             // 注册下载回调
-            downloader.DownloadErrorCallback = OnDownloadErrorCallback;
-            downloader.DownloadUpdateCallback = OnDownloadProgressCallback;
-            downloader.BeginDownload();
+            downloader.DownloadError += OnDownloadErrorCallback;
+            downloader.DownloadProgressChanged += OnDownloadProgressCallback;
+            downloader.StartDownload();
             await downloader;
 
             // 检测下载结果
-            if (downloader.Status != EOperationStatus.Succeed)
+            if (downloader.Status != EOperationStatus.Succeeded)
                 return;
 
             ChangeState<ProcedureDownloadOver>(_procedureOwner);
         }
 
-        private void OnDownloadErrorCallback(DownloadErrorData downloadErrorData)
+        private void OnDownloadErrorCallback(DownloadErrorEventArgs downloadErrorData)
         {
             LauncherMgr.ShowMessageBox($"Failed to download file : {downloadErrorData.FileName}",
                 () => { ChangeState<ProcedureCreateDownloader>(_procedureOwner); }, UnityEngine.Application.Quit);
         }
 
-        private void OnDownloadProgressCallback(DownloadUpdateData downloadUpdateData)
+        private void OnDownloadProgressCallback(DownloadProgressChangedEventArgs downloadUpdateData)
         {
             string currentSizeMb = (downloadUpdateData.CurrentDownloadBytes / 1048576f).ToString("f1");
             string totalSizeMb = (downloadUpdateData.TotalDownloadBytes / 1048576f).ToString("f1");

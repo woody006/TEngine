@@ -21,3 +21,11 @@ Tools/GameEventSourceGenerator/*/obj
 
 #openspec
 openspec/
+UnityProject/UserSettings
+*.slnx
+*.vsconfig
+UnityProject/Output/Unity_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput
+UnityProject/Output/Unity_BurstDebugInformation_DoNotShip
+UnityProject/Output/Unity_Data
+UnityProject/Output
+UnityProject/Assets/AssetRaw/DLL
